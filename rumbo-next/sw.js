@@ -1,6 +1,6 @@
-const CACHE="rumbo-next-shell-v83";
+const CACHE="rumbo-next-shell-v84";
 const CORE=[
- "./","./index.html","./app.css","./app.js","./app.css?v=nutrition-day-contrast-v1","./app.js?v=school-calendar-import-v3",
+ "./","./index.html","./app.css","./app.js","./app.css?v=offline-readiness-v1","./app.js?v=offline-readiness-v1",
  "./roster-import.js","./qatar-pdf-import.js","./monthly-planner.js","./flight-intelligence.js","./wader-import.js","./reminders.js",
  "./training-intelligence.js","./fitness-engine.js","./personal-fitness.js","./nutrition-engine.js","./health-import.js","./local-assistant.js",
  "./crew-bidding.js","./cloud-sync.js","./flight-map.js","./life-intelligence.js","./city-scenes.js","./manifest.webmanifest"
