@@ -1562,3 +1562,38 @@ body[data-rumbo-theme="night"] .panel,body[data-rumbo-theme="night"] .aviation-s
 .exercise-library-art .fitness-video-frame{height:auto;}
 .program-detail-body .fitness-video-frame{max-width:360px;}
 @media(max-width:760px){.guided-exercise-visual{grid-template-columns:minmax(0,1fr)!important;gap:12px;padding:16px 0;}.guided-video-stage{max-width:100%;}.fitness-day-exercise{grid-template-columns:minmax(0,1fr)!important;}.fitness-day-exercise-visual{min-height:0;}.exercise-library-card{grid-template-columns:minmax(0,1fr)!important;}.exercise-library-art{width:100%;}.exercise-demo-video{object-fit:contain;}}
+
+
+/* Nutrition daylight accessibility: opaque surfaces and strong readable text. */
+body[data-rumbo-theme="day"] .nutrition-view{color:#173747}
+body[data-rumbo-theme="day"] .nutrition-view .panel,
+body[data-rumbo-theme="day"] .nutrition-view .nutrition-day-card,
+body[data-rumbo-theme="day"] .nutrition-view .nutrition-library-group,
+body[data-rumbo-theme="day"] .nutrition-view .nutrition-hero,
+body[data-rumbo-theme="day"] .nutrition-view .nutrition-step-card{background:#f7fbfc!important;border-color:#b8d0d8!important;color:#173747!important}
+body[data-rumbo-theme="day"] .nutrition-view h1,
+body[data-rumbo-theme="day"] .nutrition-view h2,
+body[data-rumbo-theme="day"] .nutrition-view h3,
+body[data-rumbo-theme="day"] .nutrition-view b,
+body[data-rumbo-theme="day"] .nutrition-view strong,
+body[data-rumbo-theme="day"] .nutrition-view label,
+body[data-rumbo-theme="day"] .nutrition-view summary,
+body[data-rumbo-theme="day"] .nutrition-view p,
+body[data-rumbo-theme="day"] .nutrition-view span,
+body[data-rumbo-theme="day"] .nutrition-view li,
+body[data-rumbo-theme="day"] .nutrition-view .stat{color:#173747}
+body[data-rumbo-theme="day"] .nutrition-view .muted,
+body[data-rumbo-theme="day"] .nutrition-view small,
+body[data-rumbo-theme="day"] .nutrition-view .kicker,
+body[data-rumbo-theme="day"] .nutrition-view .stat-label{color:#496879}
+body[data-rumbo-theme="day"] .nutrition-view input,
+body[data-rumbo-theme="day"] .nutrition-view select,
+body[data-rumbo-theme="day"] .nutrition-view textarea{background:#fff!important;color:#173747!important;border-color:#9bbac5!important}
+body[data-rumbo-theme="day"] .nutrition-view input::placeholder,
+body[data-rumbo-theme="day"] .nutrition-view textarea::placeholder{color:#607b88!important;opacity:1}
+body[data-rumbo-theme="day"] .nutrition-view .nutrition-library-card{background:#fff!important;color:#173747!important;border-color:#b8d0d8!important}
+body[data-rumbo-theme="day"] .nutrition-view .btn:not(.primary){background:#eaf2f5;color:#173747;border-color:#9bbac5}
+body[data-rumbo-theme="day"] .nutrition-view .btn.primary{background:#087e8b;color:#fff;border-color:#087e8b}
+body[data-rumbo-theme="day"] .nutrition-view .wellness-tabs{background:#eaf2f5;border-color:#b8d0d8}
+body[data-rumbo-theme="day"] .nutrition-view .wellness-tabs button{color:#355665}
+body[data-rumbo-theme="day"] .nutrition-view .wellness-tabs button.active{color:#08202a}
