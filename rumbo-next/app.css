@@ -1597,3 +1597,8 @@ body[data-rumbo-theme="day"] .nutrition-view .btn.primary{background:#087e8b;col
 body[data-rumbo-theme="day"] .nutrition-view .wellness-tabs{background:#eaf2f5;border-color:#b8d0d8}
 body[data-rumbo-theme="day"] .nutrition-view .wellness-tabs button{color:#355665}
 body[data-rumbo-theme="day"] .nutrition-view .wellness-tabs button.active{color:#08202a}
+
+/* Offline status: only surface the compact warning when connectivity is lost. */
+.status[data-mode="offline"]{display:inline-flex;align-items:center;border-color:#a96e36;background:#392b1b;color:#ffe0b0}
+.status[data-mode="online"]{color:#b5d5df}
+@media(max-width:650px){.status[data-mode="offline"]{display:inline-flex;max-width:100%;font-size:8px;padding:6px 8px}}
