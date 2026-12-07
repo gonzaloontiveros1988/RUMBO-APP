@@ -1,4 +1,4 @@
-const CACHE="rumbo-next-shell-v85";
+const CACHE="rumbo-next-shell-v86";
 const CORE=[
  "./","./index.html","./app.css","./app.js","./app.css?v=offline-readiness-v2","./app.js?v=offline-readiness-v1",
  "./roster-import.js","./qatar-pdf-import.js","./monthly-planner.js","./flight-intelligence.js","./wader-import.js","./reminders.js",
