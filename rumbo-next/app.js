@@ -7,7 +7,6 @@ import {summarizeLogbook,validateSector,logbookCsv} from "./flight-intelligence.
 import {parseWaderCsv} from "./wader-import.js";
 import {cityCatalogue,cityForAirport} from "./city-scenes.js";
 import {expandReminders,reminderLabel} from "./reminders.js";
-import {initRumboCloudSync} from "./cloud-sync.js";
 import {normalizeAppleHealthExport,normalizeAppleHealthXml,normalizeAppleHealthWorkouts} from "./health-import.js";
 import {answerLocally} from "./local-assistant.js";
 import {DEFAULT_CREW_BIDDING_PROFILE,normalizeCrewBiddingProfile,rankCrewBids,summarizeCrewBidHistory} from "./crew-bidding.js";
@@ -1002,13 +1001,31 @@ function showStartupError(message){const host=$("#view");if(host){host.innerHTML
 window.addEventListener("error",e=>showStartupError((e.message||"Error JavaScript")+"\nArchivo: "+(e.filename||"no indicado")+"\nLínea: "+(e.lineno||"?")+" · Columna: "+(e.colno||"?")));window.addEventListener("unhandledrejection",e=>showStartupError(e.reason?.stack||e.reason?.message||String(e.reason||"Error al cargar un módulo")));
 $("#today").textContent=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"});initRumboScene();try{render()}catch(err){console.error(err);showStartupError(err?.stack||err?.message||String(err))}
 loadAirportDirectory().then(()=>{if(active==="home")try{render()}catch(err){console.error("Airport map refresh failed",err)}}).catch(err=>console.warn("Airport directory could not be loaded",err));
-window.rumboCloudSync=initRumboCloudSync({
- getLocalState:()=>state,
- hasLocalContent:()=>["duties","reminders","events","schoolCalendarEvents","workouts","shopping","expenses","incomes","debts","assets","sleepLogs","dailyCheckins","hydrationLogs","habitLogs","logbook","recommendations","mealPlan","pantry","customRecipes","recipeSearchResults","receiptDraftItems","trainingPlan","trainingGoals","aviationTraining","aiLog","rosterHotels","rosterTraining","airportNotes","crewBids","crewBidHistory","healthDaily","foodDiary","exerciseProgress","fitnessHistory","fitnessWeightLogs","fitnessBodyLogs"].some(key=>Array.isArray(state[key])&&state[key].length>0)||Object.keys(state.budgets||{}).length>0||["fitnessProfile","nutritionProfile","fitnessJourney","waderImportSummary"].some(key=>state[key]&&typeof state[key]==="object"&&Object.keys(state[key]).length>0)||Array.isArray(state.trainingProgram?.sessions)&&state.trainingProgram.sessions.length>0||Number(state.previousExperienceHours)>0||JSON.stringify(state.crewBiddingProfile)!==JSON.stringify(DEFAULT_CREW_BIDDING_PROFILE),
- onRemoteState:(remote)=>{
-  try{state=normalizeState(remote);localStorage.setItem(KEY,JSON.stringify(state));render();toast("RUMBO actualizado desde otro dispositivo.")}catch(error){console.error("Remote RUMBO state rejected",error);toast("No se pudo aplicar la sincronización remota.")}
- }
-});
-if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+let cloudSyncStarted=false;
+function startCloudSync(){
+ if(cloudSyncStarted||!navigator.onLine)return;
+ cloudSyncStarted=true;
+ import("./cloud-sync.js").then(({initRumboCloudSync})=>{
+  window.rumboCloudSync=initRumboCloudSync({
+   getLocalState:()=>state,
+   hasLocalContent:()=>["duties","reminders","events","schoolCalendarEvents","workouts","shopping","expenses","incomes","debts","assets","sleepLogs","dailyCheckins","hydrationLogs","habitLogs","logbook","recommendations","mealPlan","pantry","customRecipes","recipeSearchResults","receiptDraftItems","trainingPlan","trainingGoals","aviationTraining","aiLog","rosterHotels","rosterTraining","airportNotes","crewBids","crewBidHistory","healthDaily","foodDiary","exerciseProgress","fitnessHistory","fitnessWeightLogs","fitnessBodyLogs"].some(key=>Array.isArray(state[key])&&state[key].length>0)||Object.keys(state.budgets||{}).length>0||["fitnessProfile","nutritionProfile","fitnessJourney","waderImportSummary"].some(key=>state[key]&&typeof state[key]==="object"&&Object.keys(state[key]).length>0)||Array.isArray(state.trainingProgram?.sessions)&&state.trainingProgram.sessions.length>0||Number(state.previousExperienceHours)>0||JSON.stringify(state.crewBiddingProfile)!==JSON.stringify(DEFAULT_CREW_BIDDING_PROFILE),
+   onRemoteState:(remote)=>{
+    try{state=normalizeState(remote);localStorage.setItem(KEY,JSON.stringify(state));render();toast("RUMBO actualizado desde otro dispositivo.")}catch(error){console.error("Remote RUMBO state rejected",error);toast("No se pudo aplicar la sincronización remota.")}
+   }
+  });
+ }).catch(error=>{cloudSyncStarted=false;console.warn("RUMBO cloud sync unavailable; local mode remains active",error)});
+}
+function updateOfflineStatus(){
+ const badge=document.getElementById("rumboOfflineStatus");
+ if(!badge)return;
+ badge.textContent=navigator.onLine?"Online · datos locales":"Sin conexión · guardado local";
+ badge.dataset.mode=navigator.onLine?"online":"offline";
+ badge.title=navigator.onLine?"Los cambios se guardan en este dispositivo; la nube se conecta cuando está disponible.":"Puedes seguir usando los datos guardados en este dispositivo. La sincronización y recursos externos esperan conexión.";
+}
+window.addEventListener("online",()=>{updateOfflineStatus();startCloudSync()});
+window.addEventListener("offline",updateOfflineStatus);
+updateOfflineStatus();
+startCloudSync();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(error=>console.warn("RUMBO offline cache unavailable",error));
 
 // Nutrition diary, allergen preferences and pantry expiry release checkpoint.
