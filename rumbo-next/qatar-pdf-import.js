@@ -9,9 +9,9 @@ export async function extractSchoolCalendarPdf(file){
   const items=content.items.map(item=>({text:norm(item.str),x:item.transform[4],y:item.transform[5]})).filter(item=>item.text).sort((a,b)=>b.y-a.y||a.x-b.x);
   const lines=[];
   for(const item of items){let line=lines.find(row=>Math.abs(row.y-item.y)<2.5);if(!line){line={y:item.y,items:[]};lines.push(line)}line.items.push(item)}
-  pages.push(lines.sort((a,b)=>b.y-a.y).map(line=>line.items.sort((a,b)=>a.x-b.x).map(item=>item.text).join(" ")).join("\\n"));
+  pages.push(lines.sort((a,b)=>b.y-a.y).map(line=>line.items.sort((a,b)=>a.x-b.x).map(item=>item.text).join(" ")).join("\n"));
  }
- return pages.join("\\n");
+ return pages.join("\n");
 }
 const norm=s=>String(s||"").replace(/\s+/g," ").trim();
 const qatarIsoDate=raw=>{const m=String(raw||"").match(/^(\d{2})-([A-Z]{3})-(\d{4})$/i),months={JAN:"01",FEB:"02",MAR:"03",APR:"04",MAY:"05",JUN:"06",JUL:"07",AUG:"08",SEP:"09",OCT:"10",NOV:"11",DEC:"12"};return m&&months[m[2].toUpperCase()]?m[3]+"-"+months[m[2].toUpperCase()]+"-"+m[1]:""};
