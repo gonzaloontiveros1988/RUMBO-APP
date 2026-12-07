@@ -2,6 +2,17 @@
 // Uses PDF.js in-browser; extraction is preview-only until the user confirms import.
 const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
 async function pdfjs(){if(window.pdfjsLib)return window.pdfjsLib;await new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=PDFJS;s.onload=resolve;s.onerror=()=>reject(new Error("No se pudo cargar el lector PDF. Comprueba la conexión."));document.head.appendChild(s)});window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";return window.pdfjsLib}
+export async function extractSchoolCalendarPdf(file){
+ const lib=await pdfjs(),pdf=await lib.getDocument({data:await file.arrayBuffer()}).promise,pages=[];
+ for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
+  const page=await pdf.getPage(pageNo),content=await page.getTextContent();
+  const items=content.items.map(item=>({text:norm(item.str),x:item.transform[4],y:item.transform[5]})).filter(item=>item.text).sort((a,b)=>b.y-a.y||a.x-b.x);
+  const lines=[];
+  for(const item of items){let line=lines.find(row=>Math.abs(row.y-item.y)<2.5);if(!line){line={y:item.y,items:[]};lines.push(line)}line.items.push(item)}
+  pages.push(lines.sort((a,b)=>b.y-a.y).map(line=>line.items.sort((a,b)=>a.x-b.x).map(item=>item.text).join(" ")).join("\\n"));
+ }
+ return pages.join("\\n");
+}
 const norm=s=>String(s||"").replace(/\s+/g," ").trim();
 const qatarIsoDate=raw=>{const m=String(raw||"").match(/^(\d{2})-([A-Z]{3})-(\d{4})$/i),months={JAN:"01",FEB:"02",MAR:"03",APR:"04",MAY:"05",JUN:"06",JUL:"07",AUG:"08",SEP:"09",OCT:"10",NOV:"11",DEC:"12"};return m&&months[m[2].toUpperCase()]?m[3]+"-"+months[m[2].toUpperCase()]+"-"+m[1]:""};
 export function extractDutyTimes(text){
