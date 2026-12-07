@@ -59,7 +59,8 @@ function mountCloudUI() {
         <button class="btn ghost" id="rumboCloudSignUp" type="button">Crear cuenta</button>
       </div>
       <button class="btn ghost" id="rumboCloudSignOut" type="button" hidden>Cerrar sesión</button>
-      <small id="rumboCloudFootnote">Los datos locales no se borran al cerrar sesión.</small>
+      <button class="btn ghost" id="rumboExportBackup" type="button">Descargar copia de seguridad</button>
+      <small id="rumboCloudFootnote">La copia incluye los datos guardados en este dispositivo. Guárdala en un lugar privado.</small>
     </section>`;
   host.append(control);
   $("rumboCloudTrigger").addEventListener("click", () => {
@@ -70,6 +71,7 @@ function mountCloudUI() {
   $("rumboCloudSignIn").addEventListener("click", signIn);
   $("rumboCloudSignUp").addEventListener("click", signUp);
   $("rumboCloudSignOut").addEventListener("click", signOut);
+  $("rumboExportBackup").addEventListener("click", exportLocalBackup);
   $("rumboCloudPassword").addEventListener("keydown", (event) => {
     if (event.key === "Enter") signIn();
   });
@@ -90,6 +92,26 @@ function setAuthUI(signedIn) {
   message.textContent = signedIn
     ? "Cuenta: " + (currentUser?.email || "sesión activa")
     : "Inicia sesión para sincronizar tu información de forma privada.";
+}
+
+function exportLocalBackup() {
+  try {
+    const state = callbacks.getLocalState?.();
+    if (!state || typeof state !== "object") throw new Error("No se encontraron datos locales.");
+    const backup = { app: "RUMBO", schema_version: 1, exported_at: new Date().toISOString(), device_id: deviceId, state };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "rumbo-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus("Copia local descargada", "online");
+  } catch (error) {
+    setStatus(error?.message || "No se pudo crear la copia local", "error");
+  }
 }
 
 async function signIn() {
